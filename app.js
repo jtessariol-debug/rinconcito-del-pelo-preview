@@ -1,0 +1,13 @@
+'use strict';
+const q=(s)=>document.querySelector(s);
+const menu=q('#menu'),toggle=q('#menuToggle');
+toggle.addEventListener('click',()=>{const opened=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',String(opened));toggle.setAttribute('aria-label',opened?'Cerrar menú':'Abrir menú')});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menú')}));
+const filters=document.querySelectorAll('[data-filter]'),products=document.querySelectorAll('.product');
+filters.forEach(button=>button.addEventListener('click',()=>{filters.forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))});products.forEach(p=>{p.hidden=button.dataset.filter!=='all'&&p.dataset.category!==button.dataset.filter})}));
+const form=q('#bookingForm'),service=q('#service'),notes=form.elements.notes,date=q('#date');
+const today=new Date();date.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{service.value=a.dataset.service}));
+document.querySelectorAll('[data-product]').forEach(b=>b.addEventListener('click',()=>{service.value='Consulta de producto';notes.value='Me gustaría recibir información de '+b.dataset.product+'. ';q('#cita').scrollIntoView({behavior:'smooth'});form.elements.name.focus({preventScroll:true})}));
+form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const d=new FormData(form);const fields=[['Nombre',d.get('name')],['Teléfono',d.get('phone')],['Servicio',d.get('service')],['Fecha preferida',d.get('date')],['Horario',d.get('time')],['Detalles',d.get('notes')]];const msg='Hola, El Rinconcito del Pelo. Me gustaría solicitar información y confirmar disponibilidad.\n\n'+fields.filter(([,v])=>String(v).trim()).map(([k,v])=>k+': '+String(v).trim()).join('\n');const href='https://wa.me/18296284942?text='+encodeURIComponent(msg);q('#formResult').textContent='Solicitud preparada. Envía el mensaje en WhatsApp para que el salón confirme.';window.open(href,'_blank','noopener,noreferrer')});
+const dialog=q('#lightbox'),large=q('#largeImage'),caption=q('#largeCaption');document.querySelectorAll('[data-img]').forEach(b=>b.addEventListener('click',()=>{large.src=b.dataset.img;large.alt=b.dataset.caption;caption.textContent=b.dataset.caption;dialog.showModal()}));q('#closeBox').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
